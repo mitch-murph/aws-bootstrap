@@ -1,26 +1,26 @@
 # aws-bootstrap
 
-One-time AWS account setup that other repos need before GitHub Actions can deploy them:
-GitHub's OIDC provider and one deploy role per repo. No access keys.
+The IAM roles and policies for my AWS account, mainly the roles other repos use to deploy from
+GitHub Actions. Merging to `main` deploys `template.yaml` to the `aws-bootstrap` stack.
 
 This repo is public, so never commit keys, passwords or other secrets.
 
-## Changing it
+**This pipeline is effectively admin on the account**, since it can create any role or policy.
+Read pull requests here carefully, especially from anyone else.
 
-`main` only changes through a pull request. Deploy by hand after merging; no pipeline deploys
-this repo, so nothing can widen its own permissions.
+## Adding a policy or role
 
-## Deploy
+Add it to `template.yaml` and merge a pull request. For a repo's deploy role, copy
+`CommuteViewDeployRole` and change the names, the stack and function prefix, and the `sub` value.
+`gh api repos/OWNER/REPO/actions/oidc/customization/sub` shows the repo's prefix.
 
-In the AWS console, pick the Sydney region (ap-southeast-2), then CloudFormation > Create stack >
-upload `github-deploy-roles.yaml`. Name it `aws-bootstrap` and acknowledge the named IAM resources. If the
-account already has GitHub's OIDC provider, set `CreateOidcProvider` to `false`.
+## First-time setup (once)
 
-The region matters: the role's permissions are limited to the region the stack is created in.
-The repo using a role also needs SAM's `aws-sam-cli-managed-default` stack to exist there already
-(any earlier `sam deploy` with `resolve_s3` creates it).
+The pipeline's own role is in the template, so the first deploy is by hand:
 
-## Adding a repo
+1. In the AWS console, pick Sydney (ap-southeast-2), then CloudFormation > Create stack > upload
+   `template.yaml`. Name it `aws-bootstrap` and acknowledge the named IAM resources. If the account
+   already has GitHub's OIDC provider, set `CreateOidcProvider` to `false`.
+2. Copy the `BootstrapDeployRoleArn` output into this repo's Actions variable `AWS_DEPLOY_ROLE_ARN`.
 
-Copy the `CommuteViewDeployRole` block and change the names, the stack and function prefix, and the
-`sub` value. `gh api repos/OWNER/REPO/actions/oidc/customization/sub` shows the repo's prefix.
+If a change ever breaks the pipeline's own permissions, update the stack in the console.
