@@ -13,7 +13,7 @@ this repo, so nothing can widen its own permissions.
 ## Deploy
 
 In the AWS console, pick the Sydney region (ap-southeast-2), then CloudFormation > Create stack >
-upload `template.yaml`. Name it `aws-bootstrap` and acknowledge the named IAM resources. If the
+upload `github-deploy-roles.yaml`. Name it `aws-bootstrap` and acknowledge the named IAM resources. If the
 account already has GitHub's OIDC provider, set `CreateOidcProvider` to `false`.
 
 The region matters: the role's permissions are limited to the region the stack is created in.
