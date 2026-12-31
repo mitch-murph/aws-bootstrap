@@ -10,8 +10,8 @@ Read pull requests here carefully, especially from anyone else.
 
 ## Adding a project
 
-Copy `stacks/commute-view.yaml` to `stacks/<project>.yaml`, change the names, the stack and function
-prefix, and the `sub` value, then merge a pull request. It deploys as `aws-bootstrap-<project>`.
+Copy `stacks/commute-view-deployment-role.yaml` to `stacks/<project>-deployment-role.yaml`, change the names, the stack and function
+prefix, and the `sub` value, then merge a pull request. It deploys as `aws-bootstrap-<project>-deployment-role`.
 `gh api repos/OWNER/REPO/actions/oidc/customization/sub` shows the repo's prefix.
 
 Deleting a file does not delete its stack; delete that in the CloudFormation console.
@@ -21,7 +21,7 @@ Deleting a file does not delete its stack; delete that in the CloudFormation con
 The pipeline's own role is in the template, so the first deploy is by hand:
 
 1. In the AWS console, pick Sydney (ap-southeast-2), then CloudFormation > Create stack > upload
-   `stacks/aws-bootstrap.yaml`. Name it `aws-bootstrap` and acknowledge the named IAM resources. If the account
+   `stacks/aws-bootstrap-deployment-role.yaml`. Name it `aws-bootstrap` and acknowledge the named IAM resources. If the account
    already has GitHub's OIDC provider, set `CreateOidcProvider` to `false`.
 2. Copy the `BootstrapDeployRoleArn` output into this repo's Actions variable `AWS_DEPLOY_ROLE_ARN`.
 

@@ -29,8 +29,8 @@ jobs:
             aws cloudformation deploy --stack-name "$1" --template-file "$2" \
               --capabilities CAPABILITY_NAMED_IAM --no-fail-on-empty-changeset
           }
-          deploy aws-bootstrap stacks/aws-bootstrap.yaml
+          main=stacks/aws-bootstrap-deployment-role.yaml
+          deploy aws-bootstrap "$main"
           for file in stacks/*.yaml; do
-            name=$(basename "$file" .yaml)
-            if [ "$name" != aws-bootstrap ]; then deploy "aws-bootstrap-$name" "$file"; fi
+            if [ "$file" != "$main" ]; then deploy "aws-bootstrap-$(basename "$file" .yaml)" "$file"; fi
           done
