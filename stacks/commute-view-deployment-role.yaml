@@ -2,7 +2,7 @@ AWSTemplateFormatVersion: '2010-09-09'
 Description: GitHub Actions deploy role for commute-view
 
 Resources:
-  # commute-view: deploys the SAM stack "commute-view".
+  # commute-view: deploys the stack "commute-view".
   CommuteViewDeployRole:
     Type: AWS::IAM::Role
     Properties:
@@ -36,16 +36,10 @@ Resources:
                   - cloudformation:GetTemplate
                 Resource:
                   - !Sub 'arn:${AWS::Partition}:cloudformation:${AWS::Region}:${AWS::AccountId}:stack/commute-view/*'
-                  - !Sub 'arn:${AWS::Partition}:cloudformation:${AWS::Region}:${AWS::AccountId}:stack/aws-sam-cli-managed-default/*'
-                  - !Sub 'arn:${AWS::Partition}:cloudformation:${AWS::Region}:aws:transform/Serverless-2016-10-31'
               - Sid: ReadTemplates
                 Effect: Allow
                 Action: cloudformation:GetTemplateSummary
                 Resource: '*'
-              - Sid: SamArtifacts
-                Effect: Allow
-                Action: [s3:GetObject, s3:PutObject, s3:ListBucket, s3:GetBucketLocation]
-                Resource: !Sub 'arn:${AWS::Partition}:s3:::aws-sam-cli-managed-default-*'
               - Sid: Function
                 Effect: Allow
                 Action: lambda:*
