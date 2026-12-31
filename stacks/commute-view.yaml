@@ -1,85 +1,7 @@
 AWSTemplateFormatVersion: '2010-09-09'
-Description: GitHub Actions deploy roles (OIDC, no access keys)
-
-Parameters:
-  CreateOidcProvider:
-    Type: String
-    Default: 'true'
-    AllowedValues: ['true', 'false']
-    Description: Set to false if this account already has GitHub's OIDC provider
-
-Conditions:
-  NeedsProvider: !Equals [!Ref CreateOidcProvider, 'true']
+Description: GitHub Actions deploy role for commute-view
 
 Resources:
-  GitHubProvider:
-    Type: AWS::IAM::OIDCProvider
-    Condition: NeedsProvider
-    DeletionPolicy: Retain
-    UpdateReplacePolicy: Retain
-    Properties:
-      Url: https://token.actions.githubusercontent.com
-      ClientIdList: [sts.amazonaws.com]
-
-  # This repo: deploys this stack on merge to main.
-  # Managing IAM roles and policies is effectively admin access. Guard main accordingly.
-  BootstrapDeployRole:
-    Type: AWS::IAM::Role
-    Properties:
-      RoleName: github-deploy-aws-bootstrap
-      AssumeRolePolicyDocument:
-        Version: '2012-10-17'
-        Statement:
-          - Effect: Allow
-            Action: sts:AssumeRoleWithWebIdentity
-            Principal:
-              Federated: !Sub 'arn:${AWS::Partition}:iam::${AWS::AccountId}:oidc-provider/token.actions.githubusercontent.com'
-            Condition:
-              StringEquals:
-                token.actions.githubusercontent.com:aud: sts.amazonaws.com
-                token.actions.githubusercontent.com:sub: repo:mitch-murph@34599660/aws-bootstrap@1519405801:ref:refs/heads/main
-      Policies:
-        - PolicyName: deploy
-          PolicyDocument:
-            Version: '2012-10-17'
-            Statement:
-              - Sid: Stack
-                Effect: Allow
-                Action:
-                  - cloudformation:CreateChangeSet
-                  - cloudformation:DescribeChangeSet
-                  - cloudformation:ExecuteChangeSet
-                  - cloudformation:DeleteChangeSet
-                  - cloudformation:DescribeStacks
-                  - cloudformation:DescribeStackEvents
-                  - cloudformation:GetTemplate
-                Resource: !Sub 'arn:${AWS::Partition}:cloudformation:${AWS::Region}:${AWS::AccountId}:stack/aws-bootstrap/*'
-              - Sid: ReadTemplates
-                Effect: Allow
-                Action: cloudformation:GetTemplateSummary
-                Resource: '*'
-              - Sid: RolesAndPolicies
-                Effect: Allow
-                Action:
-                  - iam:*Role
-                  - iam:*RolePolicy
-                  - iam:*RolePolicies
-                  - iam:*Policy
-                  - iam:*PolicyVersion
-                  - iam:*PolicyVersions
-                  - iam:*OpenIDConnectProvider*
-                  - iam:TagPolicy
-                  - iam:UntagPolicy
-                  - iam:TagRole
-                  - iam:UntagRole
-                  - iam:ListRoleTags
-                  - iam:ListPolicyTags
-                  - iam:UpdateRoleDescription
-                Resource:
-                  - !Sub 'arn:${AWS::Partition}:iam::${AWS::AccountId}:role/*'
-                  - !Sub 'arn:${AWS::Partition}:iam::${AWS::AccountId}:policy/*'
-                  - !Sub 'arn:${AWS::Partition}:iam::${AWS::AccountId}:oidc-provider/token.actions.githubusercontent.com'
-
   # commute-view: deploys the SAM stack "commute-view".
   CommuteViewDeployRole:
     Type: AWS::IAM::Role
@@ -149,7 +71,5 @@ Resources:
                     iam:PassedToService: lambda.amazonaws.com
 
 Outputs:
-  BootstrapDeployRoleArn:
-    Value: !GetAtt BootstrapDeployRole.Arn
   CommuteViewDeployRoleArn:
     Value: !GetAtt CommuteViewDeployRole.Arn

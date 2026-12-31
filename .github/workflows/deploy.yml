@@ -23,6 +23,14 @@ jobs:
         with:
           role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
           aws-region: ap-southeast-2
+      # One stack per file. aws-bootstrap goes first because it grants this job its permissions.
       - run: |
-          aws cloudformation deploy --stack-name aws-bootstrap --template-file template.yaml \
-            --capabilities CAPABILITY_NAMED_IAM --no-fail-on-empty-changeset
+          deploy() {
+            aws cloudformation deploy --stack-name "$1" --template-file "$2" \
+              --capabilities CAPABILITY_NAMED_IAM --no-fail-on-empty-changeset
+          }
+          deploy aws-bootstrap stacks/aws-bootstrap.yaml
+          for file in stacks/*.yaml; do
+            name=$(basename "$file" .yaml)
+            if [ "$name" != aws-bootstrap ]; then deploy "aws-bootstrap-$name" "$file"; fi
+          done
